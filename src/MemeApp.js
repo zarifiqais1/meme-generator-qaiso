@@ -37,15 +37,20 @@ export default function MemeApp() {
 
   const canvasRef = useRef(null);
 
-  /* AUTH */
+  /* =========================
+     AUTH LISTENER
+  ========================= */
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
     });
+
     return () => unsub();
   }, []);
 
-  /* LOAD MEMES API */
+  /* =========================
+     LOAD MEMES API
+  ========================= */
   useEffect(() => {
     fetch("https://api.imgflip.com/get_memes")
       .then((res) => res.json())
@@ -53,7 +58,9 @@ export default function MemeApp() {
       .catch(() => {});
   }, []);
 
-  /* LOAD FIRESTORE */
+  /* =========================
+     FIRESTORE LOAD
+  ========================= */
   const loadMemes = async () => {
     if (!user) return;
 
@@ -64,15 +71,20 @@ export default function MemeApp() {
       snapshot.docs.map((d) => ({
         id: d.id,
         ...d.data(),
-      })),
+      }))
     );
   };
 
   useEffect(() => {
-    if (user) loadMemes();
+    if (user) {
+      loadMemes();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  /* DRAW */
+  /* =========================
+     DRAW MEME
+  ========================= */
   const draw = useCallback(
     (imageSrc, top = topText, bottom = bottomText) => {
       if (!imageSrc || !canvasRef.current) return;
@@ -101,9 +113,12 @@ export default function MemeApp() {
         ctx.strokeText(bottom, pos.x, pos.y);
       };
     },
-    [topText, bottomText, fontSize, fontColor, fontFamily, pos],
+    [topText, bottomText, fontSize, fontColor, fontFamily, pos]
   );
 
+  /* =========================
+     RANDOM MEME
+  ========================= */
   const randomMeme = () => {
     if (!memes.length) return;
 
@@ -114,6 +129,9 @@ export default function MemeApp() {
 
   const handleGenerate = () => draw(img);
 
+  /* =========================
+     DOWNLOAD
+  ========================= */
   const download = () => {
     const link = document.createElement("a");
     link.download = "meme.png";
@@ -121,6 +139,9 @@ export default function MemeApp() {
     link.click();
   };
 
+  /* =========================
+     SAVE MEME
+  ========================= */
   const saveMeme = async () => {
     if (!user) return alert("Login required");
 
@@ -135,11 +156,17 @@ export default function MemeApp() {
     loadMemes();
   };
 
+  /* =========================
+     DELETE MEME
+  ========================= */
   const deleteMeme = async (id) => {
     await deleteDoc(doc(db, "memes", id));
     loadMemes();
   };
 
+  /* =========================
+     DRAG TEXT
+  ========================= */
   const handleMouseMove = (e) => {
     if (!dragging) return;
 
@@ -155,6 +182,9 @@ export default function MemeApp() {
     if (img) draw(img);
   }, [img, draw]);
 
+  /* =========================
+     UI
+  ========================= */
   return (
     <div className={dark ? "app dark" : "app"}>
       {/* NAVBAR */}
@@ -169,7 +199,7 @@ export default function MemeApp() {
 
       <h1>Meme Generator PRO</h1>
 
-      {/* AUTH - UPDATED UI */}
+      {/* AUTH */}
       <div className="user-box">
         {user ? (
           <>
@@ -181,9 +211,10 @@ export default function MemeApp() {
               }
               alt="avatar"
             />
-            <div>
-              <div>{user.displayName}</div>
-              <small>{user.email}</small>
+
+            <div className="user-info">
+              <div className="name">{user.displayName}</div>
+              <div className="email">{user.email}</div>
             </div>
 
             <button onClick={logout}>Logout</button>
@@ -195,6 +226,7 @@ export default function MemeApp() {
 
       <button onClick={() => setDark(!dark)}>Toggle Dark Mode</button>
 
+      {/* INPUTS */}
       <div>
         <input
           placeholder="Top text"
@@ -209,6 +241,7 @@ export default function MemeApp() {
         />
       </div>
 
+      {/* STYLE */}
       <div>
         <select
           value={fontFamily}
@@ -233,6 +266,7 @@ export default function MemeApp() {
         />
       </div>
 
+      {/* ACTIONS */}
       <div>
         <button onClick={randomMeme}>Random</button>
         <button onClick={handleGenerate}>Generate</button>
@@ -240,6 +274,7 @@ export default function MemeApp() {
         <button onClick={saveMeme}>Save</button>
       </div>
 
+      {/* CANVAS */}
       <canvas
         ref={canvasRef}
         width="500"
@@ -249,6 +284,7 @@ export default function MemeApp() {
         onMouseMove={handleMouseMove}
       />
 
+      {/* GALLERY */}
       <h2>Cloud Gallery</h2>
 
       <div className="gallery">
